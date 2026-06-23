@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoki Pizza & Burger</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,400;1,700&family=Jost:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#080706;
+  --gold:#e8c060;
+  --gold2:#f0d890;
+  --text:#ffffff;
+  --muted:#aaa090;
+  --line:rgba(201,168,76,.35);
+}
+html,body{height:100%;}
+body{background:var(--black);color:var(--text);font-family:'Jost',sans-serif;font-weight:300}
+
+/* ── BG LAYER ── */
+#bg{
+  position:fixed;inset:0;z-index:0;
+  background-size:cover;background-position:center;
+  transition:opacity .8s ease,background-image .01s;
+  opacity:0;
+}
+#bg-overlay{
+  position:fixed;inset:0;z-index:1;
+  background:linear-gradient(to bottom,rgba(8,7,6,.55) 0%,rgba(8,7,6,.80) 60%,rgba(8,7,6,.97) 100%);
+  display:none;
+}
+
+/* ── PAGES ── */
+#home{min-height:100vh;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:0}
+#menu{position:fixed;inset:0;z-index:3;overflow-y:auto;display:none;flex-direction:column}
+
+/* ── HOME ── */
+#home{align-items:center;justify-content:center;padding:24px}
+.home-inner{text-align:center;width:100%;max-width:400px}
+
+@media(max-width:480px){
+  .brand{font-size:20px!important;white-space:nowrap}
+  .home-inner{padding:0 12px}
+}
+.brand-top{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,6vw,52px);
+  font-weight:700;line-height:1;
+  letter-spacing:-1px;margin-bottom:0;
+  white-space:nowrap;
+  color:#ffffff;
+  text-shadow:0 0 40px rgba(0,0,0,1),0 2px 4px rgba(0,0,0,1);
+}
+.brand em{font-style:italic;color:var(--gold)}
+.brand-divider{
+  color:var(--gold);font-size:14px;
+  margin:14px 0 10px;letter-spacing:8px;
+}
+.brand-sub{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:44px;
+}
+
+/* CATEGORY CARDS */
+.cats{display:flex;flex-direction:column;gap:12px;width:100%}
+.cat-card{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:4px;
+  cursor:pointer;
+  transition:border-color .3s,transform .2s;
+  background:rgba(255,255,255,.03);
+}
+.cat-card:hover{border-color:var(--gold)}
+
+
+.cat-bg{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.18;
+  transition:opacity .4s;
+}
+.cat-card:hover .cat-bg{opacity:.25}
+
+.cat-inner{
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;
+}
+.cat-left{display:flex;align-items:center;gap:16px}
+.cat-emoji{font-size:28px}
+.cat-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:700;
+  letter-spacing:.5px;
+}
+.cat-count{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.cat-arrow{color:var(--gold);font-size:18px;opacity:.7}
+
+/* ── MENU PAGE ── */
+#menu{display:none;padding:0;}
+#menu.open{display:flex!important}
+
+.menu-header{
+  position:sticky;top:0;z-index:10;
+  padding:18px 20px 14px;
+  background:linear-gradient(to bottom,rgba(8,7,6,.98),rgba(8,7,6,.85));
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+}
+.back-btn{
+  background:none;border:1px solid var(--line);
+  color:var(--gold);font-size:18px;
+  width:36px;height:36px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.back-btn:hover{background:rgba(201,168,76,.1)}
+.menu-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:700;
+  color:var(--text);flex:1;
+}
+.menu-title em{color:var(--gold);font-style:italic}
+
+.menu-body{flex:1;overflow-y:auto;padding:0 20px 80px}
+
+/* SUB-SECTIONS within menu */
+.subsec-label{
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);padding:28px 0 14px;
+}
+
+/* ITEM ROWS */
+.item{border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:17px 0;cursor:pointer;gap:12px;
+}
+.item-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.item-emoji{font-size:22px;flex-shrink:0}
+.item-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:21px;font-weight:700;color:var(--text);
+}
+.chev{
+  display:inline-block;margin-left:6px;
+  font-size:11px;color:var(--gold);vertical-align:middle;
+  transition:transform .3s;
+}
+.item.open .chev{transform:rotate(180deg)}
+.item-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:700;color:var(--gold);flex-shrink:0;
+}
+.etb{font-size:11px;font-family:'Jost',sans-serif;color:var(--muted);font-weight:300}
+
+/* INGREDIENTS */
+.item-body{
+  display:none;padding:0 0 18px 34px;
+  animation:fadeIn .25s ease;
+}
+.item.open .item-body{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ing-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ing-wrap{display:flex;flex-wrap:wrap;gap:7px}
+.ing{
+  font-size:13px;color:#d4c9b0;
+  padding:5px 14px;border:1px solid rgba(201,168,76,.25);border-radius:3px;
+  background:rgba(201,168,76,.06);
+}
+
+/* DRINKS simple */
+.drink{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:17px 0;border-bottom:1px solid var(--line);
+}
+.drink:last-child{border-bottom:none}
+.drink-left{display:flex;align-items:center;gap:12px}
+.drink-name{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700}
+.drink-price{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold)}
+
+/* CONTACT */
+.contact-wrap{margin-top:32px;border-top:1px solid var(--line);padding-top:24px}
+.contact-title{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.contact-wrap a{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 0;border-bottom:1px solid var(--line);
+  text-decoration:none;color:var(--muted);font-size:13px;
+  transition:color .2s;
+}
+.contact-wrap a:last-child{border-bottom:none}
+.contact-wrap a:hover{color:var(--gold)}
+
+/* HOME CONTACT */
+.home-contact{margin-top:40px;text-align:center;padding-bottom:32px}
+.home-contact-line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-bottom:20px}
+.home-contact-label{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.home-contact-links{display:flex;flex-direction:column;gap:2px}
+.home-contact-links a{
+  display:flex;align-items:center;gap:16px;
+  padding:14px 20px;
+  text-decoration:none;
+  background:rgba(201,168,76,.08);
+  border:1px solid rgba(201,168,76,.3);
+  border-radius:4px;
+  margin-bottom:8px;
+  transition:background .2s,border-color .2s;
+}
+.home-contact-links a:hover{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.3)}
+.hc-icon{font-size:22px;width:36px;text-align:center;flex-shrink:0}
+.hc-text{text-align:left}
+.hc-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.hc-val{font-size:14px;color:#ffffff;font-weight:500}
+.home-footer{margin-top:24px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+/* ANIMATE menu slide in */
+#menu.open{animation:slideUp .4s cubic-bezier(.22,1,.36,1)}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div id="bg"></div>
+<div id="bg-overlay"></div>
+
+<!-- HOME PAGE -->
+<div id="home">
+  <div class="home-inner">
+    <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#c9a84c;margin-bottom:16px;">— Est. Addis Ababa —</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:clamp(22px,6vw,52px);font-weight:700;color:#ffffff;white-space:nowrap;letter-spacing:-1px;">Yoki <span style="color:#c9a84c;font-style:italic;">Pizza</span> &amp; Burger</div>
+    <div style="color:#c9a84c;font-size:14px;margin:14px 0 10px;letter-spacing:8px;">✦</div>
+    <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#7a7060;margin-bottom:44px;">Burgers · Pizza · Wraps · Fresh Drinks</div>
+
+    <div class="cats">
+      <div class="cat-card" onclick="openMenu('breakfast')">
+        <div class="cat-bg" style="background-image:url('https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80')"></div>
+        <div class="cat-inner">
+          <div class="cat-left">
+            <span class="cat-emoji">🍳</span>
+            <div><div class="cat-name">Breakfast</div><div class="cat-count">6 items</div></div>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="cat-card" onclick="openMenu('burger')">
+        <div class="cat-bg" style="background-image:url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80')"></div>
+        <div class="cat-inner">
+          <div class="cat-left">
+            <span class="cat-emoji">🍔</span>
+            <div><div class="cat-name">Burger</div><div class="cat-count">5 items</div></div>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="cat-card" onclick="openMenu('pizza')">
+        <div class="cat-bg" style="background-image:url('https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=800&q=80')"></div>
+        <div class="cat-inner">
+          <div class="cat-left">
+            <span class="cat-emoji">🍕</span>
+            <div><div class="cat-name">Pizza</div><div class="cat-count">8 items</div></div>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="cat-card" onclick="openMenu('wrap')">
+        <div class="cat-bg" style="background-image:url('https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&q=80')"></div>
+        <div class="cat-inner">
+          <div class="cat-left">
+            <span class="cat-emoji">🌯</span>
+            <div><div class="cat-name">Wrap</div><div class="cat-count">4 items</div></div>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="cat-card" onclick="openMenu('drinks')">
+        <div class="cat-bg" style="background-image:url('https://images.unsplash.com/photo-1544145945-f90425340c7e?w=800&q=80')"></div>
+        <div class="cat-inner">
+          <div class="cat-left">
+            <span class="cat-emoji">🥤</span>
+            <div><div class="cat-name">Drinks</div><div class="cat-count">8 items</div></div>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-contact">
+      <div class="home-contact-line"></div>
+      <div class="home-contact-label">✦ &nbsp; Find Us &nbsp; ✦</div>
+      <div class="home-contact-links">
+        <a href="tel:+251944425222">
+          <div class="hc-icon">📞</div>
+          <div class="hc-text"><div class="hc-label">Call Us</div><div class="hc-val">+251 94 442 5222</div></div>
+        </a>
+        <a href="mailto:Zeaman97@gmail.com">
+          <div class="hc-icon">✉️</div>
+          <div class="hc-text"><div class="hc-label">Email</div><div class="hc-val">Zeaman97@gmail.com</div></div>
+        </a>
+        <a href="https://maps.app.goo.gl/rFBqkBJ1bz3XtuQm8?g_st=ac" target="_blank">
+          <div class="hc-icon">📍</div>
+          <div class="hc-text"><div class="hc-label">Location</div><div class="hc-val">Open in Google Maps</div></div>
+        </a>
+      </div>
+      <div class="home-footer">Yoki Pizza & Burger &nbsp;✦&nbsp; Addis Ababa</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="menu">
+  <div class="menu-header">
+    <button class="back-btn" onclick="goHome()">‹</button>
+    <div class="menu-title" id="menu-title"></div>
+  </div>
+  <div class="menu-body" id="menu-body"></div>
+</div>
+
+<script>
+const bg = document.getElementById('bg');
+
+const bgImages = {
+  breakfast:'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=1200&q=80',
+  burger:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1200&q=80',
+  pizza:'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=1200&q=80',
+  wrap:'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=1200&q=80',
+  drinks:'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=1200&q=80'
+};
+
+const menus = {
+  breakfast:{
+    label:'🍳 Breakfast',
+    items:[
+      {e:'🍳',n:'Omelet',p:350,i:['Egg','Chili','Onion','Tomato']},
+      {e:'🫓',n:'Fetira',p:350,i:['Pita','Egg']},
+      {e:'🥚',n:'Scrambled Egg',p:300,i:['Egg','Chili','Onion','Tomato']},
+      {e:'🥪',n:'Tuna Sandwich',p:500,i:['Tuna']},
+      {e:'🥚',n:'Egg Sandwich',p:300,i:['Egg']},
+      {e:'🥪',n:'Club Sandwich',p:700,i:['Chicken','Egg','Lettuce','Tomato']},
+    ]
+  },
+  burger:{
+    label:'🍔 Burger',
+    items:[
+      {e:'⭐',n:'Special Burger',p:750,i:['Beef','Egg','Ham','Cheese','Onion','Tomato','Lettuce']},
+      {e:'🍔',n:'Double Burger',p:900,i:['Beef x2','Tomato','Onion','Lettuce']},
+      {e:'🐔',n:'Chicken Burger',p:650,i:['Chicken','Tomato','Onion','Lettuce','Cheese']},
+      {e:'🥩',n:'Beef Burger',p:600,i:['Beef','Tomato','Onion','Lettuce']},
+      {e:'🧀',n:'Cheese Burger',p:650,i:['Beef','Cheese','Tomato','Onion','Lettuce']},
+    ]
+  },
+  pizza:{
+    label:'🍕 Pizza',
+    items:[
+      {e:'⭐',n:'Special Pizza',p:800,i:['Beef','Chicken','Mozzarella','Olive','Mushroom','Oregano','Ham']},
+      {e:'🐔',n:'Chicken Pizza',p:700,i:['Chicken','Mozzarella','Oregano']},
+      {e:'🥩',n:'Beef Pizza',p:700,i:['Beef','Mozzarella','Oregano']},
+      {e:'🍅',n:'Margarita Pizza',p:600,i:['Mozzarella']},
+      {e:'🍕',n:'Half Half Pizza',p:700,i:['Chicken','Beef','Mozzarella']},
+      {e:'🐟',n:'Al Tuna Pizza',p:750,i:['Mozzarella','Tuna']},
+      {e:'🐟',n:'Tuna Fasting',p:600,i:['Tuna','Tomato','Onion','Green Pepper']},
+      {e:'🌿',n:'Vegetable Pizza',p:600,i:['Cabbage','Cauliflower','Broccoli','Carrot','Tomato','Onion','Green Pepper']},
+    ]
+  },
+  wrap:{
+    label:'🌯 Wrap',
+    items:[
+      {e:'🐔',n:'Chicken Wrap',p:500,i:['Chicken','Green Pepper','Onion','Tomato']},
+      {e:'🥩',n:'Beef Wrap',p:500,i:['Beef','Green Pepper','Onion','Tomato']},
+      {e:'🌿',n:'Veggi Wrap',p:400,i:['Cabbage','Cauliflower','Broccoli','Carrot','Tomato','Onion','Green Pepper']},
+      {e:'🐟',n:'Tuna Wrap',p:500,i:['Tuna','Tomato','Onion','Green Pepper']},
+    ]
+  },
+  drinks:{
+    label:'🥤 Drinks',
+    subsections:[
+      {label:'Juice',items:[
+        {e:'🍉',n:'Watermelon Juice',p:250},
+        {e:'🍊',n:'Orange Juice',p:300},
+        {e:'🍈',n:'Papaya Juice',p:250},
+        {e:'🍍',n:'Pineapple Juice',p:250},
+        {e:'🥭',n:'Mango Juice',p:250},
+      ]},
+      {label:'Soft Drinks & Water',items:[
+        {e:'🥤',n:'Soft Drink',p:80},
+        {e:'🥤',n:'Soft Drink (P)',p:100},
+        {e:'💧',n:'Water',p:50},
+      ]}
+    ]
+  }
+};
+
+function openMenu(cat){
+  const data = menus[cat];
+  document.getElementById('menu-title').innerHTML = data.label;
+  document.getElementById('home').style.cssText = 'display:none!important';
+  document.getElementById('menu').style.cssText = 'display:flex!important;flex-direction:column';
+  document.getElementById('bg-overlay').style.display='block';
+
+  // build content
+  let html = '';
+
+  if(data.items){
+    data.items.forEach((item,i)=>{
+      html += `
+      <div class="item" id="item-${i}">
+        <div class="item-row" onclick="toggleItem(${i})">
+          <div class="item-left">
+            <span class="item-emoji">${item.e}</span>
+            <span class="item-name">${item.n}<span class="chev">&#8964;</span></span>
+          </div>
+          <div class="item-price">${item.p} <span class="etb">ETB</span></div>
+        </div>
+        <div class="item-body">
+          <div class="ing-label">Ingredients</div>
+          <div class="ing-wrap">${item.i.map(x=>`<span class="ing">${x}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  if(data.subsections){
+    data.subsections.forEach(sec=>{
+      html += `<div class="subsec-label">${sec.label}</div>`;
+      sec.items.forEach(item=>{
+        html += `
+        <div class="drink">
+          <div class="drink-left">
+            <span class="item-emoji">${item.e}</span>
+            <span class="drink-name">${item.n}</span>
+          </div>
+          <span class="drink-price">${item.p} <span class="etb">ETB</span></span>
+        </div>`;
+      });
+    });
+  }
+
+
+
+  document.getElementById('menu-body').innerHTML = html;
+
+  // set bg
+  bg.style.backgroundImage = `url('${bgImages[cat]}')`;
+  bg.style.opacity = '1';
+
+  // show menu page
+
+
+  document.getElementById('menu-body').scrollTop = 0;
+}
+
+function goHome(){
+  document.getElementById('menu').style.cssText = 'display:none!important';
+  document.getElementById('home').style.cssText = 'display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:24px';
+  document.getElementById('bg-overlay').style.display='none';
+  bg.style.opacity = '0';
+}
+
+function toggleItem(i){
+  document.getElementById('item-'+i).classList.toggle('open');
+}
+</script>
+</body>
+</html>
